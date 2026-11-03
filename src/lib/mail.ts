@@ -114,30 +114,74 @@ export function readInboxMessage(
   };
 }
 
-function transporter() {
-  const pass = process.env.SMTP_PASS?.trim();
-  if (!pass) return null;
+function setting(name: string) {
+  const raw = process.env[name];
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
 
-  const port = Number(process.env.SMTP_PORT || 465);
+export type DeliveryFailure = "missing" | "auth" | "unreachable" | "rejected";
+
+export class InboxDeliveryError extends Error {
+  readonly reason: DeliveryFailure;
+
+  constructor(reason: DeliveryFailure) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
+function classifyDeliveryError(error: unknown): Exclude<DeliveryFailure, "missing"> {
+  const failure = error as { code?: string; responseCode?: number };
+  const code = failure.code || "";
+  const response = failure.responseCode || 0;
+  if (code === "EAUTH" || response === 535 || response === 534 || response === 530) return "auth";
+  if (
+    code === "ETIMEDOUT" ||
+    code === "ESOCKET" ||
+    code === "ECONNECTION" ||
+    code === "ECONNREFUSED" ||
+    code === "ECONNRESET" ||
+    code === "ENOTFOUND" ||
+    code === "EDNS" ||
+    code === "ETLS"
+  ) {
+    return "unreachable";
+  }
+  return "rejected";
+}
+
+function transporter(port: number, user: string, pass: string) {
+  const host = setting("SMTP_HOST") || "smtp.hostinger.com";
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || "smtp.hostinger.com",
+    host,
     port,
     secure: port === 465,
-    auth: {
-      user: process.env.SMTP_USER || COMPANY_EMAIL,
-      pass,
-    },
+    auth: { user, pass },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 15000,
+    tls: { servername: host },
   });
 }
 
 export async function sendToInbox(message: InboxMessage) {
-  const mailer = transporter();
-  if (!mailer) {
-    throw new Error("SMTP_PASS is not set");
-  }
+  const pass = setting("SMTP_PASS") || setting("SMTP_PASSWORD");
+  const user = setting("SMTP_USER") || COMPANY_EMAIL;
+  if (!pass) throw new InboxDeliveryError("missing");
 
-  const fromAddress = process.env.MAIL_FROM || process.env.SMTP_USER || COMPANY_EMAIL;
-  const to = process.env.MAIL_TO || COMPANY_EMAIL;
+  const fromAddress = setting("MAIL_FROM") || user;
+  const to = setting("MAIL_TO") || COMPANY_EMAIL;
+  const configuredPort = Number(setting("SMTP_PORT") || 465);
+  const firstPort = configuredPort === 587 || configuredPort === 465 ? configuredPort : 465;
+  const ports = firstPort === 587 ? [587, 465] : [465, 587];
   const subject =
     message.kind === "apply"
       ? `Application: ${message.role} — ${message.name}`
@@ -151,11 +195,27 @@ export async function sendToInbox(message: InboxMessage) {
     message.message,
   ];
 
-  await mailer.sendMail({
-    from: { name: "Kevintrolix website", address: fromAddress },
-    to,
-    replyTo: { name: message.name, address: message.email },
-    subject,
-    text: lines.join("\n"),
-  });
+  let lastError: unknown;
+  for (const port of ports) {
+    try {
+      await transporter(port, user, pass).sendMail({
+        from: { name: "Kevintrolix website", address: fromAddress },
+        to,
+        replyTo: { name: message.name, address: message.email },
+        subject,
+        text: lines.join("\n"),
+      });
+      return;
+    } catch (error) {
+      lastError = error;
+      const reason = classifyDeliveryError(error);
+      if (reason !== "unreachable") throw new InboxDeliveryError(reason);
+    }
+  }
+
+  console.error(
+    "Inbox delivery failed",
+    lastError instanceof Error ? lastError.message : lastError,
+  );
+  throw new InboxDeliveryError(classifyDeliveryError(lastError));
 }

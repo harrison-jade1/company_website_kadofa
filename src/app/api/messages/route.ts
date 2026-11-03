@@ -1,7 +1,8 @@
 import { COMPANY_EMAIL } from "@/lib/company";
-import { readInboxMessage, sendToInbox } from "@/lib/mail";
+import { InboxDeliveryError, readInboxMessage, sendToInbox } from "@/lib/mail";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const hits = new Map<string, number[]>();
 const WINDOW_MS = 10 * 60 * 1000;
@@ -51,9 +52,13 @@ export async function POST(request: Request) {
   try {
     await sendToInbox(parsed.message);
   } catch (error) {
-    console.error("Inbox delivery failed", error instanceof Error ? error.message : error);
+    const reason = error instanceof InboxDeliveryError ? error.reason : "rejected";
+    console.error("Inbox delivery failed", reason);
     return Response.json(
-      { error: `Couldn't send right now. Email ${COMPANY_EMAIL} directly.` },
+      {
+        error: `Couldn't send right now. Email ${COMPANY_EMAIL} directly.`,
+        reason,
+      },
       { status: 502 },
     );
   }

@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { COMPANY_EMAIL } from "@/lib/company";
 import { submitMessage } from "@/lib/submit-message";
 
 const fieldClass =
@@ -70,7 +69,7 @@ export function ApplyForm({
             strokeLinejoin="round"
           />
         </svg>
-        Application sent to {COMPANY_EMAIL} for {role}.
+        Sent successfully
       </p>
     );
   }
