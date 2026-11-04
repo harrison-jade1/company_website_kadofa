@@ -97,6 +97,13 @@ export default function SolutionsPage() {
                 Ketrix is our token, now in development. It is ready to release
                 to CoinMarketCap in 2027.
               </p>
+              <Link
+                href="/#roadmap"
+                className="mt-4 inline-flex items-center gap-2 text-sm text-accent"
+              >
+                See the roadmap
+                <span aria-hidden>→</span>
+              </Link>
             </div>
             <div>
               <h3 className="font-display text-xl font-semibold tracking-[-0.02em]">
