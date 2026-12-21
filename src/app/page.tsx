@@ -1,9 +1,8 @@
 import { Hero } from "@/components/Hero";
 import { Solutions } from "@/components/Solutions";
-import { Stack } from "@/components/Stack";
-import { WorldMap } from "@/components/WorldMap";
-import { Roadmap } from "@/components/Roadmap";
+import { Worldwide } from "@/components/Worldwide";
 import { About } from "@/components/About";
+import { Roadmap } from "@/components/Roadmap";
 import { Contact } from "@/components/Contact";
 
 export default function Home() {
@@ -11,8 +10,7 @@ export default function Home() {
     <>
       <Hero />
       <Solutions />
-      <Stack />
-      <WorldMap />
+      <Worldwide />
       <About />
       <Roadmap />
       <Contact />

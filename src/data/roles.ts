@@ -17,6 +17,8 @@ export type Role = {
   employmentNote: string;
   /** Head of Engineering has no junior band. */
   levels: Array<"Junior" | "Mid-level" | "Senior">;
+  /** Product Designer applications do not ask for GitHub. */
+  requiresGithub: boolean;
 };
 
 export const roles: Role[] = [
@@ -35,13 +37,13 @@ export const roles: Role[] = [
     stackLabel: "Tech stack",
     stack: "Solidity, Ethereum, EVM, ERC-3643, OpenZeppelin, Hardhat, Foundry, Arbitrum, Polygon.",
     bands: [
-      { level: "Junior", salary: "$59k–$81k" },
-      { level: "Mid-level", salary: "$94k–$131k" },
-      { level: "Senior", salary: "$175k–$240k" },
+      { level: "Mid-level", salary: "$80,000–$120,000" },
+      { level: "Senior", salary: "$140,000–$185,000" },
     ],
     partTime: "$50–$160/hour, depending on seniority.",
     employmentNote: "Part-time available.",
     levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
   },
   {
     code: "02",
@@ -58,13 +60,13 @@ export const roles: Role[] = [
     stackLabel: "Tech stack",
     stack: "React, Next.js, TypeScript, Tailwind CSS, wagmi, viem, ethers.js, WalletConnect.",
     bands: [
-      { level: "Junior", salary: "$49k–$68k" },
-      { level: "Mid-level", salary: "$79k–$113k" },
-      { level: "Senior", salary: "$150k–$205k" },
+      { level: "Mid-level", salary: "$75,000–$100,000" },
+      { level: "Senior", salary: "$120,000–$155,000" },
     ],
     partTime: "$40–$140/hour, depending on seniority.",
     employmentNote: "Part-time available.",
     levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
   },
   {
     code: "03",
@@ -81,13 +83,13 @@ export const roles: Role[] = [
     stackLabel: "Tech stack",
     stack: "Rust, Solana, Anchor, Solana Program Library (SPL), TypeScript, Solana Web3.js, testing frameworks.",
     bands: [
-      { level: "Junior", salary: "$62k–$85k" },
-      { level: "Mid-level", salary: "$98k–$139k" },
-      { level: "Senior", salary: "$185k–$260k" },
+      { level: "Mid-level", salary: "$85,000–$125,000" },
+      { level: "Senior", salary: "$145,000–$180,000" },
     ],
     partTime: "$55–$175/hour, depending on seniority.",
     employmentNote: "Part-time available.",
     levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
   },
   {
     code: "04",
@@ -104,13 +106,13 @@ export const roles: Role[] = [
     stackLabel: "Tech stack",
     stack: "React, Next.js, TypeScript, Node.js, Express, PostgreSQL, Solidity, ethers.js/viem, Docker.",
     bands: [
-      { level: "Junior", salary: "$52k–$75k" },
-      { level: "Mid-level", salary: "$86k–$124k" },
-      { level: "Senior", salary: "$165k–$225k" },
+      { level: "Mid-level", salary: "$70,000–$100,000" },
+      { level: "Senior", salary: "$130,000–$175,000" },
     ],
     partTime: "$45–$150/hour, depending on seniority.",
     employmentNote: "Part-time available.",
     levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
   },
   {
     code: "05",
@@ -127,13 +129,13 @@ export const roles: Role[] = [
     stackLabel: "Tools",
     stack: "Figma, FigJam, design systems, prototyping, responsive UI/UX, user research.",
     bands: [
-      { level: "Junior", salary: "$46k–$62k" },
-      { level: "Mid-level", salary: "$71k–$101k" },
-      { level: "Senior", salary: "$135k–$180k" },
+      { level: "Mid-level", salary: "$85,000–$120,000" },
+      { level: "Senior", salary: "$145,000–$170,000" },
     ],
     partTime: null,
     employmentNote: "Employment: full-time only.",
     levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: false,
   },
   {
     code: "06",
@@ -150,13 +152,13 @@ export const roles: Role[] = [
     stackLabel: "Tech stack",
     stack: "Solidity, Ethereum/EVM, Rust, TypeScript, Node.js, Python, cloud infrastructure, CI/CD, security tooling.",
     bands: [
-      { level: "Junior", salary: "Not applicable" },
-      { level: "Mid-level", salary: "$113k–$158k" },
-      { level: "Senior", salary: "$210k–$300k" },
+      { level: "Mid-level", salary: "$95,000–$130,000" },
+      { level: "Senior", salary: "$150,000–$205,000" },
     ],
     partTime: null,
     employmentNote: "Employment: full-time only.",
     levels: ["Mid-level", "Senior"],
+    requiresGithub: true,
   },
   {
     code: "07",
@@ -173,21 +175,65 @@ export const roles: Role[] = [
     stackLabel: "Tools",
     stack: "Jira, Linear, Notion, GitHub, Agile/Scrum, project roadmaps, technical documentation.",
     bands: [
-      { level: "Junior", salary: "$42k–$59k" },
-      { level: "Mid-level", salary: "$68k–$98k" },
-      { level: "Senior", salary: "$130k–$180k" },
+      { level: "Mid-level", salary: "$85,000–$120,000" },
+      { level: "Senior", salary: "$130,000–$165,000" },
     ],
     partTime: "$35–$120/hour, depending on seniority.",
     employmentNote: "Part-time available.",
     levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
+  },
+  {
+    code: "08",
+    track: "Backend",
+    title: "Backend Engineer",
+    summary:
+      "Build the APIs, services, and data stores that sit behind AI products, tokenized assets, and blockchain applications.",
+    responsibilities: [
+      "Develop and maintain backend services for accounts, asset records, transactions, and operational workflows.",
+      "Design APIs that connect product frontends, AI systems, and on-chain data.",
+      "Model and query PostgreSQL and related stores so product data stays consistent and auditable.",
+      "Collaborate with frontend, smart-contract, and data engineers to ship reliable production systems.",
+    ],
+    stackLabel: "Tech stack",
+    stack: "Node.js, TypeScript, Express, PostgreSQL, Redis, Docker, REST APIs, indexing services.",
+    bands: [
+      { level: "Mid-level", salary: "$80,000–$110,000" },
+      { level: "Senior", salary: "$145,000–$170,000" },
+    ],
+    partTime: "$45–$150/hour, depending on seniority.",
+    employmentNote: "Part-time available.",
+    levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
+  },
+  {
+    code: "09",
+    track: "Data",
+    title: "Data Engineer",
+    summary:
+      "Build the pipelines and data models that feed AI systems, chain activity, and product reporting.",
+    responsibilities: [
+      "Design and maintain data pipelines for product events, chain activity, and operational reporting.",
+      "Prepare clean, documented datasets that AI systems and dashboards can use in production.",
+      "Build indexing and warehouse jobs so asset, transaction, and usage data stay current.",
+      "Work with backend, AI, and product teams on data quality, access, and monitoring.",
+    ],
+    stackLabel: "Tech stack",
+    stack: "Python, SQL, PostgreSQL, ETL pipelines, indexing, warehouse jobs, Docker, monitoring.",
+    bands: [
+      { level: "Mid-level", salary: "$80,000–$110,000" },
+      { level: "Senior", salary: "$145,000–$170,000" },
+    ],
+    partTime: "$44–$148/hour, depending on seniority.",
+    employmentNote: "Part-time available.",
+    levels: ["Junior", "Mid-level", "Senior"],
+    requiresGithub: true,
   },
 ];
 
 /** Filled for now. Listed so the page can be updated when a seat opens. */
 export const closedRoles = [
-  "Backend engineer",
   "Platform engineer",
   "Security engineer",
-  "Data engineer",
   "AI engineer",
 ];

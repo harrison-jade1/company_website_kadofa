@@ -2,7 +2,6 @@ export type RoadmapMark = "Shipped" | "Building" | "Planned";
 
 export type RoadmapItem = {
   title: string;
-  /** One line for the landing scroll. */
   line: string;
   body: string;
   mark: RoadmapMark;
@@ -13,134 +12,128 @@ export type RoadmapPhase = {
   label: string;
   title: string;
   summary: string;
-  image: string;
-  imageAlt: string;
   items: RoadmapItem[];
 };
 
 /**
- * Public company direction. Edit this file when a product moves.
- * Stages follow the September 2026 founding: Now, 2027, then Further.
- * Escrow work is described as a line of similar marketplaces, never by an internal project name.
+ * Public company direction. Edit this file when hiring or a launch moves.
+ * Founded November 2025. Hiring and project launches run through 2030.
  */
 export const roadmap: RoadmapPhase[] = [
   {
     id: "now",
     label: "Now",
-    title: "Founded September 2026. The studio is open.",
+    title: "Founded November 2025. The team is in place.",
     summary:
-      "Client work is live. RealX is in code, with several escrow marketplaces beside it.",
-    image: "/images/roadmap/now.jpg",
-    imageAlt:
-      "Original characters in black jackets with a cyan stitch, walking a waterfront at dusk.",
+      "Kadofa is a San Francisco AI and blockchain company. Client work is live, and the team is around 50 people.",
     items: [
       {
-        title: "Client delivery",
+        title: "AI and blockchain delivery",
         mark: "Shipped",
-        line: "Tokenization, tokens, and chain infrastructure. A project can start now.",
-        body: "RWA tokenization, token development, and blockchain services. Founders and institutions can start a project now.",
+        line: "Client projects in AI systems, chain infrastructure, and tokenization.",
+        body: "Founders and institutions can start an AI or blockchain project now. Delivery covers applied AI, smart contracts, and the product systems around them.",
       },
       {
-        title: "RealX",
-        mark: "Building",
-        line: "Property marketplace on Polygon Amoy. A listing is not a government deed.",
-        body: "An on-chain property marketplace. A person lists a property, a buyer pays the exact price, and the contract updates the owner. Images sit on IPFS. Reviews stay with the listing. The network is Polygon Amoy. A public contract address and live image uploads are the step still open. A RealX record is the listing and its owner. It is not a government deed.",
+        title: "Team of around 50",
+        mark: "Shipped",
+        line: "Mainly remote workers from other countries, except the core engineering lead and private investors.",
+        body: "The company is based in San Francisco. Team members number around 50. Most of the team works remotely from other countries. The core engineering lead and private investors are the exception.",
       },
       {
-        title: "Escrow marketplaces",
+        title: "Katirx in development",
         mark: "Building",
-        line: "Several similar escrow marketplaces are in code. The line of work matters more than any one build.",
-        body: "A provider publishes work, a requester locks the payment, and funds move when delivery checks out. Several marketplaces of this kind are in build, including ones still on a local chain. The roadmap follows that whole line, not a single project.",
-      },
-      {
-        title: "AI beside the platform work",
-        mark: "Building",
-        line: "Several projects in development. A public name comes when one can stand alone.",
-        body: "Several AI projects are in development next to client delivery. A project gets a public name when it is ready to stand on its own.",
+        line: "Our independent EVM token, still in development.",
+        body: "Katirx is an independent EVM token in development. Public launch work continues toward 2027.",
       },
     ],
   },
   {
     id: "2027",
     label: "2027",
-    title: "The first full year after founding.",
+    title: "Hire for delivery. Launch the first public products.",
     summary:
-      "Ketrix is aimed at CoinMarketCap. AI joins the chain work, and the remote team grows step by step.",
-    image: "/images/roadmap/2027.jpg",
-    imageAlt:
-      "The same original characters in a glass room at night, one of them holding a blank cyan disc.",
+      "Grow the AI and blockchain teams, and take the first named products public.",
     items: [
       {
-        title: "Ketrix",
-        mark: "Building",
-        line: "Our token, aimed at a CoinMarketCap release in 2027.",
-        body: "Our token, in development, aimed at a CoinMarketCap release in 2027.",
-      },
-      {
-        title: "RealX on a public testnet",
+        title: "Hiring for AI and chain roles",
         mark: "Planned",
-        line: "A published Amoy contract, live image uploads, and more than one wallet.",
-        body: "Publish the Polygon Amoy contract, turn on image pinning, and confirm list, buy, update, and review from more than one wallet.",
+        line: "Add mid-level and senior people in AI, contracts, product, and delivery.",
+        body: "2027 hiring is aimed at people who can take a system from a build to something other people use. Seats open in stages, not in one intake.",
       },
       {
-        title: "Identity, issuance, and custody",
+        title: "Katirx public launch",
         mark: "Planned",
-        line: "Investor access first. Issuance and custody for a real asset after that.",
-        body: "Investor access in the ONCHAINID style, then issuance and custody workflows for a real asset. Marketplace records come first. Those rails come after.",
+        line: "Release the EVM token and the materials a holder can check.",
+        body: "Katirx is aimed at a public release in 2027, including the contract, documentation, and listing work.",
       },
       {
-        title: "Escrow marketplaces on a public test network",
+        title: "First AI product launch",
         mark: "Planned",
-        line: "The same family of marketplaces leaves the local machine, together.",
-        body: "Several escrow marketplaces move onto a public test network, so a provider and a requester can finish a job without sharing one computer. They advance as a group of similar products.",
-      },
-      {
-        title: "AI and blockchain",
-        mark: "Planned",
-        line: "Side projects that combine an AI product with chain infrastructure.",
-        body: "Beside the main platforms, several side projects join an AI product to blockchain: a model, a contract, and a path between them. They are a set of builds, not one named product.",
-      },
-      {
-        title: "Remote hiring",
-        mark: "Building",
-        line: "The remote team expands step by step, hiring mid-level and senior professionals in number.",
-        body: "Through 2027 the remote team grows in stages, not in one intake. Hiring is aimed at mid-level and senior professionals, the people who can take a platform from a build to something other people use.",
+        line: "Ship a named AI product that can stand beside client work.",
+        body: "An AI product gets a public name when it is ready for users outside the studio.",
       },
     ],
   },
   {
-    id: "further",
-    label: "Further",
-    title: "After Ketrix is public.",
+    id: "2028",
+    label: "2028",
+    title: "Launch more products. Keep hiring against delivery.",
     summary:
-      "RWA extends into energy and infrastructure. Ketrix becomes a way to pay. No year is promised.",
-    image: "/images/roadmap/further.jpg",
-    imageAlt:
-      "The same original characters on a ridge of wind turbines, passing a blank card at dawn.",
+      "Add product lines in AI and on-chain assets, and staff the teams that run them.",
     items: [
       {
-        title: "Energy and infrastructure",
+        title: "Product launches",
         mark: "Planned",
-        line: "Tokenization moves from property into energy assets and the infrastructure around them.",
-        body: "The issuance work that starts with property extends to energy and infrastructure: generation, grids, and the long-lived assets behind them. A record stays a tokenized claim with a clear owner. It is not a substitute for a government title.",
+        line: "Release additional AI and blockchain products from the 2027 base.",
+        body: "2028 is for launching the next set of products, not only maintaining the first ones.",
       },
       {
-        title: "Ketrix payments",
+        title: "Hiring for product teams",
         mark: "Planned",
-        line: "A payment system that settles in Ketrix for the assets and services on this roadmap.",
-        body: "After Ketrix is public, a purchase of a tokenized asset or a service can settle in Ketrix. The payment leaves a receipt a buyer can check: who paid, who was paid, and which asset moved.",
+        line: "Staff each launched product with engineering, design, and operations.",
+        body: "Hiring follows the launches. Each public product needs people who can support it after release.",
+      },
+    ],
+  },
+  {
+    id: "2029",
+    label: "2029",
+    title: "Scale the platforms that already launched.",
+    summary:
+      "Deepen AI and blockchain products, and hire for reliability and support.",
+    items: [
+      {
+        title: "Platform scale",
+        mark: "Planned",
+        line: "Harden the products that launched in 2027 and 2028.",
+        body: "Work in 2029 is about capacity, monitoring, and the features customers ask for after launch.",
       },
       {
-        title: "Liquidity and more chains",
+        title: "Hiring for operations",
         mark: "Planned",
-        line: "Secondary trading and investor reporting, on the chain the asset needs.",
-        body: "Secondary trading and investor reporting for tokenized property and funds. Ethereum, Base, and Solana join where the asset needs them. Polygon is the chain RealX uses now.",
+        line: "Add people for support, security review, and partner delivery.",
+        body: "As more products are live, the team grows around operations as well as new builds.",
+      },
+    ],
+  },
+  {
+    id: "2030",
+    label: "2030",
+    title: "A fuller AI and blockchain company.",
+    summary:
+      "Keep launching, keep hiring, and run the products as a long-term business.",
+    items: [
+      {
+        title: "Further launches",
+        mark: "Planned",
+        line: "Bring the next AI and blockchain projects to a public release.",
+        body: "By 2030 the roadmap is a sequence of launches, each with a named owner and a support path.",
       },
       {
-        title: "Proof of reserve and an outside audit",
+        title: "Hiring through 2030",
         mark: "Planned",
-        line: "Chainlink, proof of reserve, and an external review of the contracts.",
-        body: "Chainlink and proof of reserve for backing. An external contract audit, with Foundry, Slither, and OpenZeppelin on the review path. Hardhat tests already cover the RealX contract.",
+        line: "Continue adding experienced people as products and clients grow.",
+        body: "Hiring stays tied to delivery. The San Francisco company keeps a remote bench where the work needs it.",
       },
     ],
   },

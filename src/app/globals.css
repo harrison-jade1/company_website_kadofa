@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #05070b;
-  --foreground: #e8edf5;
-  --muted: #8b96a8;
-  --surface: #0c111a;
-  --surface-elevated: #121925;
-  --line: rgba(232, 237, 245, 0.1);
-  --accent: #3dceff;
-  --accent-dim: rgba(61, 206, 255, 0.16);
-  --accent-strong: #14b0ea;
-  --glow: rgba(61, 206, 255, 0.24);
-  --danger: #f07178;
+  --background: #fdf8ee;
+  --foreground: #1f1c17;
+  --muted: #5f584e;
+  --surface: #fffdf8;
+  --surface-elevated: #f4eee3;
+  --line: rgba(31, 28, 23, 0.12);
+  --accent: #0c1c3c;
+  --accent-dim: rgba(12, 28, 60, 0.08);
+  --accent-strong: #17305f;
+  --copper: #bd7448;
+  --copper-dim: rgba(189, 116, 72, 0.14);
+  --glow: rgba(189, 116, 72, 0.18);
+  --danger: #b42318;
 }
 
 @theme inline {
@@ -24,10 +26,11 @@
   --color-accent: var(--accent);
   --color-accent-dim: var(--accent-dim);
   --color-accent-strong: var(--accent-strong);
+  --color-copper: var(--copper);
+  --color-copper-dim: var(--copper-dim);
   --color-glow: var(--glow);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
-  --font-mono: var(--font-mono);
 }
 
 * {
@@ -41,60 +44,21 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-body), "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
 }
 
 ::selection {
-  background: var(--accent);
-  color: #041018;
+  background: var(--copper);
+  color: #fffdf8;
 }
 
-.noise {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.photo-hero {
+  background-size: cover;
+  background-position: center;
 }
 
-.grid-glow {
-  background-image:
-    linear-gradient(rgba(232, 237, 245, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(232, 237, 245, 0.04) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
-}
-
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.55;
-  }
-  70% {
-    transform: scale(1.15);
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.animate-float-soft {
-  animation: float-soft 7s ease-in-out infinite;
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 2.8s ease-out infinite;
+.section-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
 }

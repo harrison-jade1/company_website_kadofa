@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { submitMessage } from "@/lib/submit-message";
 
 const fieldClass =
-  "w-full rounded-md border border-line bg-background px-3 py-2.5 text-foreground outline-none transition focus:border-accent/50";
+  "w-full rounded-md border border-line bg-background px-3 py-2.5 text-foreground outline-none transition focus:border-copper/60";
 
 const levelLabels: Record<string, string> = {
   Junior: "Junior — 0–2 years",
@@ -16,10 +16,12 @@ export function ApplyForm({
   role,
   levels,
   fullTimeOnly,
+  requiresGithub,
 }: {
   role: string;
   levels: Array<"Junior" | "Mid-level" | "Senior">;
   fullTimeOnly: boolean;
+  requiresGithub: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -40,7 +42,7 @@ export function ApplyForm({
       level: String(data.get("level") || ""),
       employment: String(data.get("employment") || ""),
       location: String(data.get("location") || ""),
-      github: String(data.get("github") || ""),
+      github: requiresGithub ? String(data.get("github") || "") : "",
       portfolio: String(data.get("portfolio") || ""),
       company_website: String(data.get("company_website") || ""),
     });
@@ -79,7 +81,7 @@ export function ApplyForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-8 inline-flex h-11 items-center justify-center rounded-md bg-accent px-5 text-sm font-semibold text-[#041018] transition hover:bg-accent-strong"
+        className="mt-8 inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-bold text-white transition hover:bg-accent-strong"
       >
         Apply for this role
       </button>
@@ -89,7 +91,7 @@ export function ApplyForm({
   return (
     <form onSubmit={onSubmit} className="mt-8 space-y-4 border-t border-line pt-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.18em] text-accent">Now hiring</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-copper">Application</p>
         <h3 className="mt-2 font-display text-xl font-semibold tracking-[-0.03em]">Application form</h3>
         <p className="mt-2 text-sm text-muted">
           Complete the form below to apply for {role}. Fields marked * are required.
@@ -138,20 +140,22 @@ export function ApplyForm({
           <span className="text-muted">Current location *</span>
           <input required name="location" autoComplete="country-name" className={fieldClass} />
         </label>
+        {requiresGithub ? (
+          <label className="block space-y-2 text-sm sm:col-span-2">
+            <span className="text-muted">GitHub profile *</span>
+            <input
+              required
+              name="github"
+              placeholder="https://github.com/…"
+              className={fieldClass}
+            />
+            <span className="block text-xs text-muted">
+              Share your GitHub profile or relevant smart-contract repositories.
+            </span>
+          </label>
+        ) : null}
         <label className="block space-y-2 text-sm sm:col-span-2">
-          <span className="text-muted">GitHub profile *</span>
-          <input
-            required
-            name="github"
-            placeholder="https://github.com/…"
-            className={fieldClass}
-          />
-          <span className="block text-xs text-muted">
-            Share your GitHub profile or relevant smart-contract repositories.
-          </span>
-        </label>
-        <label className="block space-y-2 text-sm sm:col-span-2">
-          <span className="text-muted">Portfolio / additional links</span>
+          <span className="text-muted">CV/portfolio</span>
           <input name="portfolio" className={fieldClass} />
         </label>
       </div>
@@ -164,9 +168,9 @@ export function ApplyForm({
         <button
           type="submit"
           disabled={status === "sending"}
-          className="inline-flex h-11 items-center justify-center rounded-md bg-accent px-5 text-sm font-semibold text-[#041018] transition hover:bg-accent-strong disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-bold text-white transition hover:bg-accent-strong disabled:opacity-60"
         >
-          {status === "sending" ? "Sending…" : "Prepare application"}
+          {status === "sending" ? "Sending…" : "Submit application"}
         </button>
         <button
           type="button"
@@ -180,7 +184,11 @@ export function ApplyForm({
           Cancel
         </button>
       </div>
-      {status === "error" ? <p className="text-sm text-muted">{error}</p> : null}
+      {status === "error" ? (
+        <p className="rounded-md bg-[#f8e8e4] px-3 py-2 text-sm font-bold text-[#9b3a2f]" role="alert">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

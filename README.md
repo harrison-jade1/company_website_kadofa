@@ -1,6 +1,6 @@
-# Kevintrolix Website
+# Kadofa Technologies Website
 
-Dark, video-led marketing site for **Kevintrolix** — AI + Blockchain + RWA tokenization.
+Marketing site for **Kadofa Technologies** — an AI and blockchain company based in San Francisco.
 
 ## Stack
 
@@ -24,7 +24,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | What | Where |
 |------|--------|
-| Logo | Replace `src/components/Logo.tsx` (or drop an SVG/PNG into `public/`) |
+| Logo | `public/logo-mark.png` and `src/components/Logo.tsx` |
+| Token avatar | `public/katirx-token.svg` |
 | Copy | Hero, Solutions, About components |
-| Company email | Already set to `hello@kevintrolix.io` |
-| Hero / stack videos | URLs in `Hero.tsx` and `Stack.tsx` |
+| Company email | `src/lib/company.ts` (`info@kadofa.com`) |
+| Token name | `src/lib/company.ts` (`Katirx`) |
+| LinkedIn URL | `COMPANY_LINKEDIN_URL` in `src/lib/company.ts` |
+| Founder LinkedIn | `FOUNDER_LINKEDIN_URL` in `src/lib/company.ts` |
+| Telegram URL | `COMPANY_TELEGRAM_URL` in `src/lib/company.ts` |
+| Book a call | `COMPANY_CALENDLY_URL` in `src/lib/company.ts` |
+| Applications sheet | `/applications` with `APPLICATIONS_VIEW_KEY` from `.env.local` |

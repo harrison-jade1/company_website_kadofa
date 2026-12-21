@@ -1,3 +1,5 @@
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import nodemailer from "nodemailer";
 import { roles } from "@/data/roles";
 import { COMPANY_EMAIL } from "@/lib/company";
@@ -87,15 +89,19 @@ export function readInboxMessage(
     return { ok: false, error: "Choose full-time or part-time." };
   }
   if (location.length < 2) return { ok: false, error: "Add your current location." };
-  if (github.length < 3) return { ok: false, error: "Add your GitHub profile." };
+  if (opening?.requiresGithub && github.length < 3) {
+    return { ok: false, error: "Add your GitHub profile." };
+  }
 
   const message = [
     `Experience: ${level}`,
     `Employment: ${employment}`,
     `Location: ${location}`,
-    `GitHub: ${github}`,
-    portfolio ? `Portfolio: ${portfolio}` : "Portfolio: —",
-  ].join("\n");
+    opening?.requiresGithub ? `GitHub: ${github}` : null,
+    portfolio ? `CV/portfolio: ${portfolio}` : "CV/portfolio: —",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return {
     ok: true,
@@ -158,52 +164,155 @@ function classifyDeliveryError(error: unknown): Exclude<DeliveryFailure, "missin
   return "rejected";
 }
 
-function transporter(port: number, user: string, pass: string) {
-  const host = setting("SMTP_HOST") || "smtp.hostinger.com";
+function isUnusableSmtpAddress(address: string) {
+  if (address === "127.0.0.1" || address === "::1" || address === "0.0.0.0") return true;
+  if (address.startsWith("10.") || address.startsWith("192.168.") || address.startsWith("169.254.")) {
+    return true;
+  }
+  const matched = /^172\.(\d+)\./.exec(address);
+  if (!matched) return false;
+  const second = Number(matched[1]);
+  return second >= 16 && second <= 31;
+}
+
+async function publicSmtpAddress(host: string) {
+  const endpoints = [
+    `https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`,
+    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`,
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: "application/dns-json" },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) continue;
+      const data = (await response.json()) as {
+        Answer?: Array<{ type?: number; data?: string }>;
+      };
+      const record = data.Answer?.find(
+        (item) => item.type === 1 && item.data && !isUnusableSmtpAddress(item.data),
+      );
+      if (record?.data) return record.data;
+    } catch {
+      // Try the next public resolver.
+    }
+  }
+
+  return "";
+}
+
+async function smtpTarget(host: string) {
+  if (isIP(host)) return { connectHost: host, servername: host };
+
+  try {
+    const resolved = await lookup(host, { family: 4 });
+    if (resolved.address && !isUnusableSmtpAddress(resolved.address)) {
+      return { connectHost: resolved.address, servername: host };
+    }
+  } catch {
+    // Fall through to public DNS when the local resolver fails.
+  }
+
+  const publicAddress = await publicSmtpAddress(host);
+  if (publicAddress) return { connectHost: publicAddress, servername: host };
+  return { connectHost: host, servername: host };
+}
+
+function transporter(
+  port: number,
+  user: string,
+  pass: string,
+  connectHost: string,
+  servername: string,
+) {
   return nodemailer.createTransport({
-    host,
+    host: connectHost,
     port,
     secure: port === 465,
     auth: { user, pass },
     connectionTimeout: 8000,
     greetingTimeout: 8000,
     socketTimeout: 15000,
-    tls: { servername: host },
+    tls: { servername },
   });
 }
 
-export async function sendToInbox(message: InboxMessage) {
-  const pass = setting("SMTP_PASS") || setting("SMTP_PASSWORD");
+function inboxMail(message: InboxMessage) {
   const user = setting("SMTP_USER") || COMPANY_EMAIL;
-  if (!pass) throw new InboxDeliveryError("missing");
-
   const fromAddress = setting("MAIL_FROM") || user;
   const to = setting("MAIL_TO") || COMPANY_EMAIL;
-  const configuredPort = Number(setting("SMTP_PORT") || 465);
-  const firstPort = configuredPort === 587 || configuredPort === 465 ? configuredPort : 465;
-  const ports = firstPort === 587 ? [587, 465] : [465, 587];
   const subject =
     message.kind === "apply"
       ? `Application: ${message.role} — ${message.name}`
       : `Contact: ${message.name}${message.company ? ` (${message.company})` : ""}`;
-
-  const lines = [
+  const text = [
     message.kind === "apply" ? `Role: ${message.role}` : `Company: ${message.company || "—"}`,
     `Name: ${message.name}`,
     `Email: ${message.email}`,
     "",
     message.message,
-  ];
+  ].join("\n");
+
+  return { user, fromAddress, to, subject, text };
+}
+
+async function sendWithResend(
+  apiKey: string,
+  mail: ReturnType<typeof inboxMail>,
+  replyTo: InboxMessage,
+) {
+  let response: Response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: `Kadofa Technologies website <${mail.fromAddress}>`,
+        to: [mail.to],
+        reply_to: replyTo.email,
+        subject: mail.subject,
+        text: mail.text,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new InboxDeliveryError("unreachable");
+  }
+
+  if (response.ok) return;
+  if (response.status === 401 || response.status === 403) {
+    throw new InboxDeliveryError("auth");
+  }
+  throw new InboxDeliveryError("rejected");
+}
+
+async function sendWithSmtp(
+  mail: ReturnType<typeof inboxMail>,
+  replyTo: InboxMessage,
+) {
+  const pass = setting("SMTP_PASS") || setting("SMTP_PASSWORD");
+  if (!pass) throw new InboxDeliveryError("missing");
+
+  const host = setting("SMTP_HOST") || "smtp.gmail.com";
+  const target = await smtpTarget(host);
+  const configuredPort = Number(setting("SMTP_PORT") || 465);
+  const firstPort = configuredPort === 587 || configuredPort === 465 ? configuredPort : 465;
+  const ports = firstPort === 587 ? [587, 465] : [465, 587];
 
   let lastError: unknown;
   for (const port of ports) {
     try {
-      await transporter(port, user, pass).sendMail({
-        from: { name: "Kevintrolix website", address: fromAddress },
-        to,
-        replyTo: { name: message.name, address: message.email },
-        subject,
-        text: lines.join("\n"),
+      await transporter(port, mail.user, pass, target.connectHost, target.servername).sendMail({
+        from: { name: "Kadofa Technologies website", address: mail.fromAddress },
+        to: mail.to,
+        replyTo: { name: replyTo.name, address: replyTo.email },
+        subject: mail.subject,
+        text: mail.text,
       });
       return;
     } catch (error) {
@@ -218,4 +327,15 @@ export async function sendToInbox(message: InboxMessage) {
     lastError instanceof Error ? lastError.message : lastError,
   );
   throw new InboxDeliveryError(classifyDeliveryError(lastError));
+}
+
+export async function sendToInbox(message: InboxMessage) {
+  const mail = inboxMail(message);
+  const resendKey = setting("RESEND_API_KEY");
+  if (resendKey) {
+    await sendWithResend(resendKey, mail, message);
+    return;
+  }
+
+  await sendWithSmtp(mail, message);
 }

@@ -1,4 +1,5 @@
 import { COMPANY_EMAIL } from "@/lib/company";
+import { persistInboxMessage } from "@/lib/inbox-store";
 import { InboxDeliveryError, readInboxMessage, sendToInbox } from "@/lib/mail";
 
 export const runtime = "nodejs";
@@ -50,17 +51,40 @@ export async function POST(request: Request) {
   }
 
   try {
-    await sendToInbox(parsed.message);
+    await persistInboxMessage(parsed.message);
   } catch (error) {
-    const reason = error instanceof InboxDeliveryError ? error.reason : "rejected";
-    console.error("Inbox delivery failed", reason);
-    return Response.json(
-      {
-        error: `Couldn't send right now. Email ${COMPANY_EMAIL} directly.`,
-        reason,
-      },
-      { status: 502 },
+    console.error(
+      "Inbox persist failed",
+      error instanceof Error ? error.message : error,
     );
+    return Response.json(
+      { error: `Couldn't save that application. Email ${COMPANY_EMAIL} directly.` },
+      { status: 500 },
+    );
+  }
+
+  if (parsed.message.kind !== "apply") {
+    try {
+      await sendToInbox(parsed.message);
+    } catch (error) {
+      const reason = error instanceof InboxDeliveryError ? error.reason : "rejected";
+      console.error("Inbox delivery failed", reason);
+      const errorText =
+        reason === "auth"
+          ? `Mail login failed. Email ${COMPANY_EMAIL} directly.`
+          : reason === "missing"
+            ? `Mail is not configured. Email ${COMPANY_EMAIL} directly.`
+            : reason === "unreachable"
+              ? `Couldn't reach the mail server. Email ${COMPANY_EMAIL} directly.`
+              : `Couldn't send right now. Email ${COMPANY_EMAIL} directly.`;
+      return Response.json(
+        {
+          error: errorText,
+          reason,
+        },
+        { status: 502 },
+      );
+    }
   }
 
   return Response.json({ ok: true });

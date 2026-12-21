@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Katirx token">
+  <defs>
+    <linearGradient id="katirx-face" x1="18" y1="12" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17305f"/>
+      <stop offset="100%" stop-color="#0c1c3c"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="url(#katirx-face)"/>
+  <circle cx="64" cy="64" r="54" fill="none" stroke="#bd7448" stroke-width="3.5"/>
+  <circle cx="64" cy="64" r="47" fill="none" stroke="#f4eee3" stroke-opacity="0.28" stroke-width="1.2"/>
+  <path d="M46 38h14v22.5L78.5 38H96L72.8 64.2 96 90H78.2L60 68.8V90H46V38Z" fill="#fdf8ee"/>
+  <path d="M78 78.5 92.5 90H80.2L70.8 82.2 78 78.5Z" fill="#bd7448"/>
+</svg>

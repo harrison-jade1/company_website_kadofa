@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { roadmap, type RoadmapMark } from "@/data/roadmap";
+import { COMPANY_CALENDLY_URL, COMPANY_FOUNDED, COMPANY_NAME } from "@/lib/company";
 
 export const metadata: Metadata = {
-  title: "Roadmap · Kevintrolix",
-  description:
-    "Kevintrolix roadmap since September 2026: what is live now, what is aimed at 2027, and what comes further on.",
+  title: `Roadmap · ${COMPANY_NAME}`,
+  description: `${COMPANY_NAME} roadmap for hiring and project launches from 2027 through 2030.`,
 };
 
 const markClass: Record<RoadmapMark, string> = {
-  Shipped: "text-accent",
+  Shipped: "text-copper",
   Building: "text-foreground",
   Planned: "text-muted",
 };
@@ -21,21 +21,20 @@ export default function RoadmapPage() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <Link
-            href="/"
-            className="text-sm text-muted transition hover:text-accent"
+            href="/#roadmap"
+            className="text-sm text-muted transition hover:text-copper"
           >
-            ← Back home
+            ← Back to the homepage
           </Link>
-          <p className="mt-6 text-sm uppercase tracking-[0.2em] text-accent">
+          <p className="mt-6 text-sm uppercase tracking-[0.18em] text-copper">
             Roadmap
           </p>
           <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">
-            Now. 2027. Further.
+            Hiring and launches, 2027 to 2030.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-            Kevintrolix was founded in September 2026. The first stage is what
-            is already in motion. 2027 is the first full year, including
-            Ketrix. Further is the work after that, with no year attached.
+            {COMPANY_NAME} was founded in {COMPANY_FOUNDED}. The years ahead
+            are a sequence of hiring and public launches.
           </p>
         </Reveal>
 
@@ -45,7 +44,7 @@ export default function RoadmapPage() {
               <section className="border-t border-line pt-10">
                 <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
                   <div>
-                    <p className="font-mono text-xs tracking-[0.18em] text-accent">
+                    <p className="text-xs tracking-[0.18em] text-copper">
                       {phase.label}
                     </p>
                     <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
@@ -67,7 +66,7 @@ export default function RoadmapPage() {
                               {item.title}
                             </h3>
                             <p
-                              className={`font-mono text-[11px] tracking-[0.16em] uppercase ${markClass[item.mark]}`}
+                              className={`text-[11px] tracking-[0.16em] uppercase ${markClass[item.mark]}`}
                             >
                               {item.mark}
                             </p>
@@ -90,14 +89,16 @@ export default function RoadmapPage() {
             Building something on this path?
           </h2>
           <p className="mt-3 max-w-lg text-muted">
-            Tell us the asset, the chain, and the date you need it live.
+            Tell us whether the work is AI, blockchain, or both.
           </p>
-          <Link
-            href="/#contact"
-            className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-accent px-6 text-sm font-semibold text-[#041018] transition hover:bg-accent-strong"
+          <a
+            href={COMPANY_CALENDLY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-sm font-bold text-white transition hover:bg-accent-strong"
           >
-            Contact Us
-          </Link>
+            Book a call
+          </a>
         </Reveal>
       </div>
     </div>
