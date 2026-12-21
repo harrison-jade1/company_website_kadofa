@@ -65,7 +65,13 @@ export default async function ApplicationsPage({
     );
   }
 
-  const applications = await listApplications();
+  let applications: Awaited<ReturnType<typeof listApplications>> = [];
+  let loadError = "";
+  try {
+    applications = await listApplications();
+  } catch {
+    loadError = "Applications could not be loaded right now.";
+  }
   const csvHref = `/api/applications?key=${encodeURIComponent(key)}`;
 
   return (
@@ -89,7 +95,11 @@ export default async function ApplicationsPage({
           </a>
         </div>
 
-        {applications.length === 0 ? (
+        {loadError ? (
+          <p className="mt-10 rounded-2xl border border-line bg-surface px-5 py-8 text-muted">
+            {loadError}
+          </p>
+        ) : applications.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-line bg-surface px-5 py-8 text-muted">
             No applications yet.
           </p>

@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
-  serverExternalPackages: ["nodemailer"],
+  serverExternalPackages: ["nodemailer", "@netlify/blobs"],
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
