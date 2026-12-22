@@ -34,3 +34,4 @@ Open [http://localhost:3000](http://localhost:3000).
 | Telegram URL | `COMPANY_TELEGRAM_URL` in `src/lib/company.ts` |
 | Book a call | `COMPANY_CALENDLY_URL` in `src/lib/company.ts` |
 | Applications sheet | `/applications` with `APPLICATIONS_VIEW_KEY` from `.env.local` |
+| Netlify env | Set `APPLICATIONS_VIEW_KEY` in Site configuration → Environment variables, then redeploy. Live forms save through `/.netlify/functions/inbox`. |

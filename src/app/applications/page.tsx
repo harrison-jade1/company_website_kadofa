@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ApplicationsSheet } from "@/components/ApplicationsSheet";
 import { canViewApplications } from "@/lib/applications-auth";
 import { listApplications } from "@/lib/inbox-store";
 import { COMPANY_NAME } from "@/lib/company";
@@ -60,6 +61,17 @@ export default async function ApplicationsPage({
               That access key is not valid.
             </p>
           ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    return (
+      <div className="pb-24 pt-28 sm:pt-32">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <p className="text-sm uppercase tracking-[0.18em] text-copper">Private</p>
+          <ApplicationsSheet accessKey={key} />
         </div>
       </div>
     );

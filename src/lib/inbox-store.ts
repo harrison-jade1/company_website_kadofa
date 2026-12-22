@@ -96,6 +96,7 @@ async function persistViaFunction(record: StoredInboxMessage) {
     method: "POST",
     headers: storeHeaders(),
     body: JSON.stringify(record),
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) {
     throw new Error(`Application store function failed (${response.status}).`);
@@ -107,6 +108,7 @@ async function listViaFunction(): Promise<StoredInboxMessage[]> {
     method: "GET",
     headers: storeHeaders(),
     cache: "no-store",
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) {
     throw new Error(`Application store function failed (${response.status}).`);

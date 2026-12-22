@@ -3,7 +3,7 @@ import { persistInboxMessage } from "@/lib/inbox-store";
 import { InboxDeliveryError, readInboxMessage, sendToInbox } from "@/lib/mail";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 10;
 
 const hits = new Map<string, number[]>();
 const WINDOW_MS = 10 * 60 * 1000;
